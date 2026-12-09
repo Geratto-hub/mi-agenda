@@ -434,23 +434,33 @@ ${multi?`<select class="chip" id="finA" aria-label="Filtrar por cuenta"><option 
 ${list.map(t=>`<tr data-edit="${esc(t.id)}"><td>${fd(t.date)}</td><td>${esc(t.desc||'')}</td><td class="opt">${esc(t.cat||'')}</td>${multi?`<td class="opt">${esc(accN(accOf(t)))}</td>`:''}<td class="a ${t.type==='in'?'in':'outm'}">${t.type==='in'?'+':'−'}${eur(t.amount)}</td></tr>`).join('')}</tbody></table>${list.length?'':'<p class="empty">Sin movimientos con estos filtros.</p>'}</div></section>`}
 
 const envBal=o=>Math.round((o.log||[]).reduce((s,x)=>s+(+x.a||0),0)*100)/100;
+const envMon=(o,m)=>Math.round((o.log||[]).filter(x=>x.a>0&&String(x.d||'').startsWith(m)).reduce((s,x)=>s+(+x.a||0),0)*100)/100;
 const envUrl=o=>location.origin+location.pathname+'#sobre-'+o.id;
 function vAhorros(){
-const es=all('env').sort((a,b)=>(a.order||0)-(b.order||0)||(a.name||'').localeCompare(b.name||'')),tot=es.reduce((s,o)=>s+envBal(o),0);
-return`<div class="day" style="background:var(--ok);color:#fff"><div><div style="font-size:16px;font-weight:600">Ahorrado en sobres</div><div class="num" style="font-size:clamp(44px,7vw,72px)">${eur(tot)}</div></div><div class="sum"><div><b>${es.length}</b>${es.length===1?'sobre':'sobres'}</div></div></div>
-<div class="grid g3">${es.map(o=>{const b=envBal(o),g=+o.goal||0,p=g?Math.max(0,Math.min(100,Math.round(b/g*100))):0,lg=(o.log||[]).slice().reverse();return`<article class="card" id="env-${esc(o.id)}"><h3 data-edit="${esc(o.id)}"><span>${esc(o.name)}</span><small class="muted">Editar</small></h3>
+const es=all('env').sort((a,b)=>(a.order||0)-(b.order||0)||(a.name||'').localeCompare(b.name||'')),tot=es.reduce((s,o)=>s+envBal(o),0),M=TD().slice(0,7),mT=es.reduce((s,o)=>s+(+o.monthly||0),0),mD=es.reduce((s,o)=>s+(+o.monthly?Math.min(envMon(o,M),+o.monthly):0),0);
+return`<div class="day" style="background:var(--ok);color:#fff"><div><div style="font-size:16px;font-weight:600">Ahorrado en sobres</div><div class="num" style="font-size:clamp(44px,7vw,72px)">${eur(tot)}</div></div><div class="sum">${mT?`<div><b>${eur(mD)}</b>de ${eur(mT)} este mes</div>`:''}<div><b>${es.length}</b>${es.length===1?'sobre':'sobres'}</div></div></div>
+<div class="grid g3">${es.map(o=>{const b=envBal(o),g=+o.goal||0,p=g?Math.max(0,Math.min(100,Math.round(b/g*100))):0,lg=(o.log||[]).slice().reverse(),mo=+o.monthly||0,mm=envMon(o,TD().slice(0,7)),mp=mo?Math.min(100,Math.round(mm/mo*100)):0;return`<article class="card" id="env-${esc(o.id)}"><h3 data-edit="${esc(o.id)}"><span>${esc(o.name)}</span><small class="muted">Editar</small></h3>
 <div class="goal"><div class="big">${eur(b)}</div>${g?`<div class="bar" style="margin:6px 0"><i class="${p>=100?'ok':''}" style="width:${p}%"></i></div><div class="muted" style="font-size:14px">${p}% de ${eur(g)}</div>`:''}</div>
+${mo?`<div style="background:var(--soft);border-radius:12px;padding:10px 12px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;flex-wrap:wrap"><b>Este mes</b><span>${eur(mm)} de ${eur(mo)}</span></div><div class="bar" style="margin-top:6px"><i class="ok" style="width:${mp}%"></i></div>${mm>=mo?'<div class="in" style="font-size:14px;font-weight:600;margin-top:6px">✓ Objetivo del mes cumplido</div>':`<div class="muted" style="font-size:14px;margin-top:6px">Faltan ${eur(mo-mm)}</div>`}</div>`:''}
 <div class="steps"><button class="btn ghost" data-envgo="${esc(o.id)}" data-sign="-1">− Quitar</button><button class="btn" data-envgo="${esc(o.id)}" data-sign="1">+ Añadir</button></div>
 ${lg.length?`<details><summary class="muted" style="font-size:14px;cursor:pointer">Historial (${lg.length})</summary>${lg.slice(0,30).map(x=>`<div class="row"><div class="t"><span class="${x.a<0?'outm':'in'}">${x.a<0?'−':'+'}${eur(Math.abs(x.a))}</span><small>${fd(x.d)}${x.n?' · '+esc(x.n):''}</small></div><button class="btn ghost sm" data-envdel="${esc(o.id)}" data-ts="${esc(x.ts)}" aria-label="Borrar este movimiento">×</button></div>`).join('')}</details>`:''}
 <div class="muted" style="font-size:13px;overflow-wrap:anywhere">Enlace del sobre: ${esc(envUrl(o))} <button class="btn ghost sm" data-envlink="${esc(o.id)}">Copiar</button></div></article>`}).join('')||'<p class="empty">Crea un sobre por cada cosa para la que ahorras en efectivo: vacaciones, imprevistos, regalos…</p>'}</div>`}
 function envOpen(id,sign){const o=items.get(id);if(!o)return;cur={kind:'envmov',id};const b=envBal(o);
-$('#md').innerHTML=`<form id="mf"><h2>${esc(o.name)}</h2><p style="margin:-8px 0 14px">En el sobre: <b>${eur(b)}</b></p>
+$('#md').innerHTML=`<form id="mf"><h2>${esc(o.name)}</h2><p style="margin:-8px 0 14px">En el sobre: <b>${eur(b)}</b>${+o.monthly?`<br>Este mes llevas <b>${eur(envMon(o,TD().slice(0,7)))}</b> de ${eur(o.monthly)}`:''}</p>
 <label class="fl">Cantidad<input id="f-amt" type="number" step="any" min="0" inputmode="decimal" required></label>
 <div class="steps" style="margin:-4px 0 12px">${[5,10,20,50,100].map(v=>`<button type="button" class="chip" data-amt="${v}">${eur(v).replace(/,00/,'')}</button>`).join('')}</div>
 <label class="fl">Nota (opcional)<input id="f-envn" type="text" placeholder="Ej. paga extra, cena…"></label>
 <label class="fl">Fecha<input id="f-envd" type="date" value="${TD()}"></label>
 <div class="mact"><button type="button" class="btn ghost" id="mx">Cancelar</button><button class="btn ghost" data-sign="-1" style="border-color:var(--bad);color:var(--bad)">− Quitar</button><button class="btn red" data-sign="1">+ Añadir</button></div></form>`;
 $('#ov').hidden=false;const a=$('#f-amt');if(a)a.focus()}
+
+function envAdd(id,a,d,n){const o={...items.get(id)},m=d.slice(0,7),before=envMon(o,m);o.log=[...(o.log||[]),{a,d,n,ts:Date.now()}];put(o);close();const mo=+o.monthly||0,after=envMon(o,m);
+if(a>0&&mo&&before<mo&&after>=mo)toast('¡Objetivo de este mes cumplido en '+o.name+'!');else toast((a<0?'Quitado ':'Añadido ')+eur(Math.abs(a))+' en '+o.name+' · hay '+eur(envBal(o)))}
+function envFull(o,pend){cur={kind:'envfull',pend};const m=pend.d.slice(0,7),others=all('env').filter(x=>x.id!==o.id).map(x=>[x,+x.monthly?Math.max(0,+x.monthly-envMon(x,m)):null]).sort((a,b)=>(b[1]??-1)-(a[1]??-1));
+$('#md').innerHTML=`<h2>Este mes ya has cumplido el objetivo</h2><p style="margin-top:0">En <b>${esc(o.name)}</b> ya llevas ${eur(envMon(o,m))} de ${eur(o.monthly)} este mes. ¿Quieres seguir guardando aquí los ${eur(pend.amt)} o prefieres otro sobre?</p>
+<button class="btn red" data-envto="${esc(o.id)}" style="width:100%;margin-bottom:12px">Seguir guardando en ${esc(o.name)}</button>
+${others.length?`<div class="muted" style="font-size:14px;margin-bottom:6px">O guárdalo en otro sobre:</div>${others.map(([x,f])=>`<button class="btn ghost" data-envto="${esc(x.id)}" style="width:100%;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;text-align:left"><span>${esc(x.name)}</span><small class="muted" style="font-weight:500">${f===null?'Sin cantidad mensual':f>0?'Faltan '+eur(f)+' este mes':'Mes cumplido'}</small></button>`).join('')}`:''}
+<div class="mact"><button class="btn ghost" id="mx">Cancelar</button></div>`;$('#ov').hidden=false}
 
 function vSearch(){
 const w=q.toLowerCase(),hit=o=>JSON.stringify([o.title,o.name,o.body,o.desc,o.note,o.place,o.tag,o.cat,(o.items||[]).map(i=>i.t)]).toLowerCase().includes(w);
@@ -487,7 +497,7 @@ list:['Lista',[['name','Nombre de la lista','text',1]]],
 proj:['Proyecto',[['name','Nombre','text',1],['desc','Descripción','area'],['status','Estado','sel',0,ST],['deadline','Fecha límite','date']]],
 note:['Nota',[['title','Título','text'],['body','Texto','area'],['tag','Etiqueta','tag'],['pin','Fijar en Hoy','check']]],
 tx:['Movimiento',[['type','Tipo','sel',0,{out:'Gasto',in:'Ingreso'}],['amount','Importe','num',1],['desc','Concepto','text',1],['cat','Categoría','cat'],['acc','Cuenta','acc'],['date','Fecha','date',1]]],
-env:['Sobre de ahorro',[['name','Nombre del sobre','text',1],['goal','Objetivo (opcional)','num'],['note','Notas','area']]],
+env:['Sobre de ahorro',[['name','Nombre del sobre','text',1],['monthly','Cantidad a guardar cada mes (opcional)','num'],['goal','Objetivo total (opcional)','num'],['note','Notas','area']]],
 rec:['Movimiento fijo',[['type','Tipo','sel',0,{out:'Gasto',in:'Ingreso'}],['amount','Importe','num',1],['desc','Concepto','text',1],['cat','Categoría','cat'],['acc','Cuenta','acc'],['day','Día del mes','num',1]]]};
 const catOpts=(ty,v)=>{const c=fin()[ty==='in'?'inc':'exp'];return[...new Set([...c,...(v&&!c.includes(v)?[v]:[])])].map(x=>`<option value="${esc(x)}" ${x===v?'selected':''}>${esc(x)}</option>`).join('')};
 let cur=null,armed=false;
@@ -552,13 +562,13 @@ tx('in',1850,'Nómina','Nómina',day(1));tx('out',650,'Alquiler','Casa',day(1));
 for(let i=1;i<=5;i++){const pm=shiftM(m,-i);tx('in',1850,'Nómina','Nómina',pm+'-01');tx('out',650,'Alquiler','Casa',pm+'-01');tx('out',[310,285,342,298,320][i-1],'Supermercado (mes)','Comida',pm+'-15');tx('out',[140,95,210,120,88][i-1],'Ocio (mes)','Ocio',pm+'-20');tx('out',[60,72,55,90,64][i-1],'Transporte (mes)','Transporte',pm+'-22')}
 const r1=rid('rec'),r2=rid('rec'),r3=rid('rec');L.push({id:r1,k:'rec',...E,type:'in',amount:1850,desc:'Nómina',cat:'Nómina',acc:'acc-main',day:1},{id:r2,k:'rec',...E,type:'out',amount:650,desc:'Alquiler',cat:'Casa',acc:'acc-main',day:1},{id:r3,k:'rec',...E,type:'out',amount:12.99,desc:'Netflix',cat:'Suscripciones',acc:'acc-main',day:5},{id:rid('rec'),k:'rec',...E,type:'out',amount:39.9,desc:'Gimnasio',cat:'Salud',acc:'acc-main',day:28});
 L.forEach(o=>{if(o.k==='tx'&&o.date.startsWith(m)){if(o.desc==='Nómina')o.rec=r1;if(o.desc==='Alquiler')o.rec=r2;if(o.desc==='Netflix')o.rec=r3}if(o.k==='tx'&&!o.acc)o.acc=o.desc==='Cena fuera'?'acc-cash':'acc-main'});
-const lgE=a=>a.map(([x,dd,n],i)=>({a:x,d:d(dd),n,ts:Date.now()-1e6+i}));a('env',{name:'Vacaciones',goal:1000,order:1,log:lgE([[200,-60,'Inicio'],[150,-30,'Paga extra'],[100,-5,''],[-40,-2,'Reserva del hotel']])});a('env',{name:'Imprevistos',goal:500,order:2,log:lgE([[300,-45,'Inicio'],[50,-10,'']])});a('env',{name:'Regalos de Navidad',order:3,log:lgE([[80,-20,''],[60,-3,'']])});
+const lgE=a=>a.map(([x,dd,n],i)=>({a:x,d:d(dd),n,ts:Date.now()-1e6+i}));a('env',{name:'Vacaciones',goal:1000,monthly:150,order:1,log:lgE([[200,-60,'Inicio'],[150,-30,'Paga extra'],[100,-5,''],[-40,-2,'Reserva del hotel']])});a('env',{name:'Imprevistos',goal:500,monthly:50,order:2,log:lgE([[300,-45,'Inicio'],[50,-10,'']])});a('env',{name:'Regalos de Navidad',order:3,log:lgE([[80,-20,''],[60,-3,'']])});
 L.push({id:'set-main',k:'set',started:true,fin:{cur:'EUR',exp:CATS,inc:INC,acc:[{id:'acc-main',name:'Banco',ini:1200},{id:'acc-cash',name:'Efectivo',ini:120}]},budgets:{Comida:350,Casa:700,Transporte:120,Ocio:150,Salud:50,Suscripciones:30,Ropa:80}});
 return L}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
-const g=e.target.closest('[data-envgo],[data-amt],[data-envdel],[data-envlink],[data-fset],[data-fadd],[data-fx],[data-recgo],[data-recall],[data-ft],[data-new],[data-edit],[data-day],[data-cal],[data-tf],[data-nf],[data-fm],[data-wk],[data-hab],[data-gs],[data-ld],[data-lc],[data-budget],[data-seed],[data-blank],[data-imp],[data-clr],#mx,#mdel,#addb,#ov');
+const g=e.target.closest('[data-envto],[data-envgo],[data-amt],[data-envdel],[data-envlink],[data-fset],[data-fadd],[data-fx],[data-recgo],[data-recall],[data-ft],[data-new],[data-edit],[data-day],[data-cal],[data-tf],[data-nf],[data-fm],[data-wk],[data-hab],[data-gs],[data-ld],[data-lc],[data-budget],[data-seed],[data-blank],[data-imp],[data-clr],#mx,#mdel,#addb,#ov');
 if(!g)return;const D=g.dataset;
 if(g.id==='ov'){if(e.target===g&&!g.dataset.lock)close();return}
 if(g.id==='mx')return close();
@@ -583,6 +593,7 @@ if(D.recgo){const r=items.get(D.recgo);if(r){put(recTx(r));toast('Apuntado: '+(r
 if(D.recall){const t=all('tx');all('rec').filter(r=>!t.some(x=>x.rec===r.id&&(x.date||'').startsWith(finM))).forEach(r=>put(recTx(r)));return toast('Movimientos fijos apuntados')}
 if(D.ft){finT=D.ft;return render()}
 if(D.envgo)return envOpen(D.envgo,+D.sign);
+if(D.envto&&cur&&cur.kind==='envfull'){const p=cur.pend;return envAdd(D.envto,p.amt,p.d,p.n)}
 if(D.amt){$('#f-amt').value=D.amt;return}
 if(D.envdel){const o={...items.get(D.envdel)};o.log=(o.log||[]).filter(x=>String(x.ts)!==D.ts);return put(o)}
 if(D.envlink){const u=envUrl(items.get(D.envlink));(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Enlace copiado'),()=>toast(u));return}
@@ -608,7 +619,9 @@ if(f.dataset.la){const i=f.querySelector('input'),v=i.value.trim();if(!v)return;
 if(f.id!=='mf'||!cur)return;
 const fd2=new FormData(f);
 if(cur.kind==='fin')return finSave();
-if(cur.kind==='envmov'){const sg=+(e.submitter&&e.submitter.dataset.sign||1),amt=Math.abs(+$('#f-amt').value||0);if(!amt)return;const o={...items.get(cur.id)};const b=envBal(o);if(sg<0&&amt>b+1e-9)return toast('En el sobre solo hay '+eur(b));o.log=[...(o.log||[]),{a:sg*amt,d:$('#f-envd').value||TD(),n:$('#f-envn').value.trim(),ts:Date.now()}];put(o);close();return toast((sg<0?'Quitado ':'Añadido ')+eur(amt)+' · quedan '+eur(b+sg*amt))}
+if(cur.kind==='envmov'){const sg=+(e.submitter&&e.submitter.dataset.sign||1),amt=Math.abs(+$('#f-amt').value||0);if(!amt)return;const o=items.get(cur.id),b=envBal(o),d=$('#f-envd').value||TD(),n=$('#f-envn').value.trim();if(sg<0&&amt>b+1e-9)return toast('En el sobre solo hay '+eur(b));
+if(sg>0&&+o.monthly&&envMon(o,d.slice(0,7))>=+o.monthly)return envFull(o,{amt,d,n});
+return envAdd(cur.id,sg*amt,d,n)}
 const o={...cur.o};
 for(const[k,,ty]of FORM[cur.kind][1]){if(ty==='check')o[k]=fd2.has(k);else if(ty==='days')o.days=fd2.getAll('days').map(Number);else if(ty==='num')o[k]=fd2.get(k)===''?'':+fd2.get(k);else if(ty==='acc'&&!fd2.has(k))o[k]=fin().acc[0].id;else o[k]=String(fd2.get(k)??'').trim()}
 if(cur.kind==='hab'&&!o.days.length)return toast('Elige al menos un día');
