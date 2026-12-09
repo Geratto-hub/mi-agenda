@@ -16,3 +16,12 @@ create policy "agenda: borrar lo mio" on public.agenda_items for delete to authe
 -- Sincronización en tiempo real entre dispositivos
 alter table public.agenda_items replica identity full;
 alter publication supabase_realtime add table public.agenda_items;
+-- Apartados opcionales por usuario (p. ej. 'revolut'). Solo se pueden leer los propios;
+-- se activan desde el panel de Supabase, no desde la web.
+create table if not exists public.agenda_flags (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  flag text not null,
+  primary key (user_id, flag)
+);
+alter table public.agenda_flags enable row level security;
+create policy "agenda_flags: leer las mias" on public.agenda_flags for select to authenticated using ((select auth.uid()) = user_id);
