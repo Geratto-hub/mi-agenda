@@ -204,12 +204,20 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .top #addb{display:none}
 .fab{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:var(--cover);color:#fff;border:0;place-items:center;box-shadow:0 8px 20px #b3122e55;z-index:12}
 .fab svg.i{width:26px;height:26px}
-.tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);grid-template-columns:repeat(5,1fr);padding:6px 4px calc(8px + env(safe-area-inset-bottom,0px));z-index:11}
-.tabbar a,.tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted);text-decoration:none;background:none;border:0;padding:4px 0;min-height:48px;justify-content:center}
-.tabbar .on{color:var(--cover)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:16;background:var(--bg);border-top:1px solid var(--line);grid-template-columns:repeat(5,1fr);padding:6px 4px calc(8px + env(safe-area-inset-bottom,0px))}
+.tabbar a,.tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;line-height:1.1;text-align:center;font-weight:600;color:var(--muted);text-decoration:none;background:none;border:0;padding:4px 0;min-height:48px;justify-content:center}
+.tabbar .on,.tabbar [aria-expanded=true]{color:var(--cover)}
 .tabbar .bd{position:absolute;top:4px;left:calc(50% + 6px);width:8px;height:8px;border-radius:50%;background:var(--cover)}
-.sheetov{position:fixed;inset:0;background:#0006;z-index:15;display:flex;align-items:flex-end}
-.sheetov[hidden]{display:none}
+.popov{position:fixed;inset:0;z-index:15;background:color-mix(in srgb,#000 18%,transparent)}
+.popov[hidden]{display:none}
+.pop{position:fixed;min-width:210px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 12px 32px #0003;display:flex;flex-direction:column;gap:2px}
+.pop .ph{font-size:12px;font-weight:600;color:var(--muted);padding:4px 10px 6px}
+.pop a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;min-height:46px}
+.pop a svg{color:var(--cover)}
+.pop a.on{background:var(--soft)}
+.pop a .n{margin-left:auto;background:var(--hi);color:#1b1718;border-radius:20px;font-size:12px;font-weight:700;padding:0 8px}
+@media(prefers-reduced-motion:no-preference){.pop{animation:popup .16s ease-out}}
+@keyframes popup{from{opacity:0;transform:translateY(8px)}}
 .sheet{background:var(--bg);width:100%;border-radius:22px 22px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));max-height:85%;overflow:auto}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
 .meb{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:10px 12px;color:var(--ink);text-decoration:none;margin-bottom:6px}
@@ -328,7 +336,7 @@ body.out .app{display:none}
 </div>
 <button class="fab mob js-add" aria-label="Añadir"><svg class="i"><use href="#i-plus"/></svg></button>
 <nav class="tabbar mob" id="tabbar"></nav>
-<div class="sheetov" id="sheet" hidden><div class="sheet" id="sheetin"></div></div>
+<div class="popov" id="popov" hidden><div class="pop" id="pop" role="menu"></div></div>
 <div class="ov" id="ov" hidden><div class="modal" role="dialog" aria-modal="true" id="md"></div></div>
 <div class="toast" id="toast" hidden></div>
 <script>
@@ -618,10 +626,14 @@ ${[...items.values()].some(o=>o.ej)?'<button class="btn ghost" data-clr="1">Borr
 function drawSheet(){const VN=Object.fromEntries(VIEWS),nm=$('#mename').textContent;
 $('#sheetin').innerHTML=`<div class="grab"></div><a href="#usuario" class="meb"><span class="av">${esc($('#av').textContent)}</span><span style="flex:1"><b>${esc(nm)}</b><br><small>Cuenta, ajustes y copia</small></span>›</a>`+GROUPS.slice(1).map(([g,ks])=>{const r=ks.filter(k=>!['agenda','tareas','finanzas'].includes(k));return r.length?`<div class="sg">${g}</div><div class="sgr">${r.map(k=>`<a href="#${k}" class="${view===k?'on':''}"><svg class="i"><use href="#i-${k}"/></svg>${VN[k]}</a>`).join('')}</div>`:''}).join('')}
 document.addEventListener('click',e=>{
-if(e.target.closest('#morebtn')){drawSheet();$('#sheet').hidden=false;return}
-if(e.target.id==='sheet'||e.target.closest('#sheetin a')){$('#sheet').hidden=true;return}
+const tg=e.target.closest('[data-tg]');if(tg){const n=+tg.dataset.tg;if(openTG===n)return closeTG();openTG=n;const[g,ks]=GROUPS[n],VN=Object.fromEntries(VIEWS),pop=$('#pop');
+pop.innerHTML=`<div class="ph">${g}</div>`+ks.map(k=>`<a href="#${k}" role="menuitem" class="${view===k?'on':''}"><svg class="i"><use href="#i-${k}"/></svg>${VN[k]}${BADGE[k]?`<span class="n">${BADGE[k]}</span>`:''}</a>`).join('');
+$('#popov').hidden=false;const r=tg.getBoundingClientRect(),w=pop.offsetWidth;pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';pop.style.bottom=(innerHeight-$('#tabbar').getBoundingClientRect().top+8)+'px';render();return}
+if(e.target.id==='popov'||e.target.closest('#pop a')){closeTG();return}
 if(e.target.closest('#sbtn')){const o=document.body.classList.toggle('sopen');if(o)$('#q').focus();else{$('#q').value='';q='';render()}}});
-addEventListener('hashchange',()=>{$('#sheet').hidden=true});
+let openTG=null,BADGE={};
+function closeTG(){openTG=null;$('#popov').hidden=true;render()}
+addEventListener('hashchange',()=>{if(openTG!==null){openTG=null;$('#popov').hidden=true}});
 
 function vSearch(){
 const w=q.toLowerCase(),hit=o=>JSON.stringify([o.title,o.name,o.body,o.desc,o.note,o.place,o.tag,o.cat,(o.items||[]).map(i=>i.t)]).toLowerCase().includes(w);
@@ -633,13 +645,13 @@ return`<section class="panel">${r.map(o=>`<div class="row sr" data-edit="${esc(o
 const V={hoy:vHoy,agenda:vAgenda,recordatorios:vRec,tareas:vTareas,habitos:vHab,metas:vMetas,listas:vListas,proyectos:vProy,notas:vNotas,finanzas:vFin,ahorros:vAhorros,usuario:vUser};
 function render(){
 const t=TD(),nT=all('task').filter(x=>!x.done&&x.due&&x.due<=t).length,nR=all('rem').filter(r=>!r.done&&r.date&&r.date<=t).length,nH=all('hab').filter(h=>habDue(h,t)&&!(h.log||{})[t]).length;
-const B={tareas:nT,recordatorios:nR,habitos:nH};
+const B={tareas:nT,recordatorios:nR,habitos:nH};BADGE=B;
 const VN=Object.fromEntries(VIEWS),ic=k=>`<svg class="i"><use href="#i-${k}"/></svg>`,lk=k=>`<a href="#${k}" class="${view===k&&!q?'on':''}">${ic(k)}<span>${VN[k]}</span>${B[k]?`<span class="n">${B[k]}</span>`:''}</a>`;
 $('#nav').innerHTML=GROUPS.map(([g,ks])=>(g?`<div class="gl">${g}</div>`:'')+ks.map(lk).join('')).join('');
-const inBar=['hoy','agenda','tareas','finanzas'],act=view==='ahorros'?'finanzas':view;
-$('#tabbar').innerHTML=inBar.map(k=>`<a href="#${k}" class="${act===k?'on':''}">${ic(k)}<span>${k==='finanzas'?'Dinero':VN[k]}</span>${B[k]?'<i class="bd"></i>':''}</a>`).join('')+`<button id="morebtn" class="${!inBar.includes(act)?'on':''}">${ic('mas')}<span>Más</span>${['recordatorios','habitos'].some(k=>B[k])?'<i class="bd"></i>':''}</button>`;
+const GI={'Organízate':'agenda','Hábitos y metas':'habitos','Apuntes':'notas','Dinero':'finanzas'};
+$('#tabbar').innerHTML=GROUPS.map(([g,ks],n)=>{const on=ks.includes(view)&&!q,bd=ks.some(k=>B[k])?'<i class="bd"></i>':'';return g?`<button data-tg="${n}" class="${on?'on':''}" aria-haspopup="true" aria-expanded="${openTG===n}">${ic(GI[g])}<span>${g}</span>${bd}</button>`:`<a href="#${ks[0]}" class="${on?'on':''}">${ic(ks[0])}<span>${VN[ks[0]]}</span>${bd}</a>`}).join('');
 const nm=prefs().name||(me&&me.email?me.email.split('@')[0]:'Tu cuenta');$('#mename').textContent=nm;$('#av').textContent=$('#av2').textContent=(nm[0]||'·').toUpperCase();
-if(!$('#sheet').hidden)drawSheet();
+
 $('#ttl').textContent=q?'Resultados':view==='hoy'&&prefs().name?'Hola, '+prefs().name:VIEWS.find(v=>v[0]===view)[1];
 const real=[...items.values()].filter(o=>o.k!=='set');
 let pre='';
