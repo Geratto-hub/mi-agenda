@@ -187,12 +187,66 @@ main{padding-top:16px}
 select.chip{appearance:auto}
 .usel{font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .mthm{display:none}
+body.out .app{display:none}
+#landing[hidden]{display:none}
+.lhero{background:var(--cover);color:#fff;padding:clamp(28px,5vw,72px) max(5vw,16px)}
+.lin{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:center}
+.lbrand{font-weight:800;font-size:20px;margin-bottom:18px;opacity:.95}
+.lhero h1{font-size:clamp(36px,5vw,56px);line-height:1.04;letter-spacing:-.025em;margin:0 0 16px;font-weight:800;text-wrap:balance}
+.lhero p{font-size:18px;margin:0 0 24px;max-width:34em}
+.lbig{min-height:52px;padding:12px 26px;font-size:17px}
+.lhero .lbig{background:#fff;color:#8e0d24}
+.lhero .ghostw{background:transparent;color:#fff;border:2px solid #ffffffaa}
+.lerr{background:#0003;border-radius:10px;padding:10px 14px;font-size:15px}
+.lprev{background:var(--bg);color:var(--ink);border-radius:22px;padding:18px;box-shadow:0 18px 50px #0004;display:grid;gap:14px;transform:rotate(1.5deg)}
+.lday{background:var(--hi);color:var(--hiInk);border-radius:14px;padding:12px 16px;display:flex;align-items:flex-end;gap:12px}
+.lday b{font-size:64px;line-height:.85;font-weight:800;letter-spacing:-.04em}
+.lday span{font-weight:600;line-height:1.2;padding-bottom:4px}
+.ltl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:baseline}
+.ltl time{font-weight:800;font-size:20px}
+.ltl div{border-bottom:1px solid var(--line);padding-bottom:8px;font-weight:600}
+.ltl small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.lmini{background:var(--soft);border-radius:12px;padding:10px 12px;display:grid;gap:6px;font-size:14px}
+.lmini span:first-child{font-weight:700}
+.lmini i{display:block;height:9px;border-radius:5px;background:var(--line);overflow:hidden}
+.lmini u{display:block;height:100%;background:var(--ok)}
+.lfeat{max-width:1180px;margin:0 auto;padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.lfeat h2{font-size:clamp(28px,3vw,36px);margin:0 0 18px;letter-spacing:-.02em}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.lgrid div{border-top:4px solid var(--cover);background:var(--soft);border-radius:4px 4px 14px 14px;padding:16px}
+.lgrid b{font-size:18px}
+.lgrid p{margin:6px 0 0;color:var(--muted);font-size:15px}
+.amsg{background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:0}
+.alinks{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px}
+.lnk{background:none;border:0;padding:8px 0;color:var(--cover);font-weight:600;text-decoration:underline;font-size:15px}
+@media(max-width:820px){.lin{grid-template-columns:minmax(0,1fr)}.lprev{transform:none}}
 @media(max-width:760px){.mthm{display:inline-block}}
 @media(prefers-reduced-motion:no-preference){.ck:checked,.hc.yes{animation:pop .22s ease-out}}
 @keyframes pop{50%{transform:scale(1.18)}}
 </style>
 </head>
-<body>
+<body class="out">
+<div id="landing" hidden>
+<header class="lhero"><div class="lin">
+<div class="lcopy"><div class="lbrand">Mi agenda</div><h1>Tu día a día, ordenado en un solo sitio</h1>
+<p>Agenda, tareas, hábitos, metas, notas, listas y tus finanzas y ahorros, siempre al día en el ordenador y en el móvil.</p>
+<div class="steps"><button class="btn lbig" data-auth="in">Entrar</button><button class="btn lbig ghostw" data-auth="up">Registrarse</button></div>
+<p id="lerr" class="lerr" hidden>Ahora mismo no se puede conectar con el servidor. Vuelve a intentarlo en un momento.</p></div>
+<div class="lprev" aria-hidden="true"><div class="lday" id="lday"><b>9</b><span>miércoles<br><small>diciembre</small></span></div>
+<div class="ltl"><time>09:30</time><div>Reunión de equipo<small>Oficina</small></div><time>14:00</time><div>Comida con Laura<small>Centro</small></div><time>19:00</time><div>Gimnasio<small>3 de 3 hábitos hoy</small></div></div>
+<div class="lmini"><span>Vacaciones</span><i><u style="width:72%"></u></i><span>Este mes 150 € de 150 € ✓</span></div></div>
+</div></header>
+<section class="lfeat"><h2>Qué puedes hacer</h2><div class="lgrid">
+<div><b>Hoy</b><p>Al abrir ves tu día: lo que tienes a cada hora, lo pendiente, tus hábitos y cómo vas de dinero este mes.</p></div>
+<div><b>Agenda y recordatorios</b><p>Calendario mensual con tus eventos y recordatorios que se repiten cada día, semana, mes o año.</p></div>
+<div><b>Tareas y proyectos</b><p>Tareas con prioridad y fecha, agrupadas en proyectos con su barra de progreso.</p></div>
+<div><b>Hábitos y metas</b><p>Elige qué días toca cada hábito y márcalo al cumplirlo. Sigue tus metas con una barra de progreso.</p></div>
+<div><b>Listas y notas</b><p>La lista de la compra, cosas que quieres hacer y un bloc para apuntar tus ideas.</p></div>
+<div><b>Finanzas</b><p>Ingresos y gastos por categoría, presupuestos, cuentas y movimientos fijos de cada mes.</p></div>
+<div><b>Ahorros en sobres</b><p>Un sobre por cada objetivo, con lo que quieres guardar al mes y un enlace propio para tus pegatinas NFC.</p></div>
+<div><b>En todos tus dispositivos</b><p>Lo que cambias en el móvil aparece al momento en el ordenador. Tus datos solo los ves tú.</p></div>
+</div><div class="steps" style="margin-top:24px"><button class="btn red lbig" data-auth="up">Crear mi cuenta gratis</button><button class="btn ghost lbig" data-auth="in">Ya tengo cuenta</button></div></section>
+</div>
 <div class="app">
 <aside class="side">
 <div class="brand"><span>Mi agenda</span>
@@ -269,25 +323,34 @@ chan=sb.channel('agenda-'+me.id).on('postgres_changes',{event:'*',schema:'public
 if(p.eventType==='DELETE'){if(p.old&&p.old.id&&items.has(p.old.id)){items.delete(p.old.id);render()}return}
 const r=p.new;if(!r||!r.id)return;const o={...r.data,id:r.id},c=items.get(r.id);if(c&&(c.upd||0)>(o.upd||0))return;items.set(r.id,o);render()}).subscribe(st=>{if(st==='SUBSCRIBED'){$('#sync').textContent='Sincronizado en tiempo real';load()}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){$('#sync').textContent='Sincroniza al volver a la pestaña'}})}
 function putMany(L){L.forEach(o=>{o.upd=Date.now();items.set(o.id,o)});render();if(mode==='db'){sb.from(T).upsert(L.map(o=>({user_id:me.id,id:o.id,kind:o.k,data:o,updated_at:new Date().toISOString()})),{onConflict:'user_id,id'}).then(r=>{if(r.error)toast('No se pudieron guardar los ejemplos')})}else lsSave()}
-function showLogin(msg){
-$('#md').innerHTML=`<form id="lf"><h2>Entra en tu agenda</h2>${msg?`<p class="muted" style="margin-top:0">${esc(msg)}</p>`:''}<label class="fl">Correo<input id="le" type="email" required autocomplete="email"></label><label class="fl">Contraseña<input id="lp" type="password" required minlength="6" autocomplete="current-password"></label><div class="mact"><button type="button" class="btn ghost" id="lsu">Crear cuenta</button><button class="btn red">Entrar</button></div></form>`;$('#ov').hidden=false;$('#ov').dataset.lock='1';$('#le').focus()}
-async function onUser(u){me=u;if(u){$('#ov').hidden=true;delete $('#ov').dataset.lock;mode='db';$('#status').innerHTML=`<a href="#usuario" style="color:#fff;font-weight:600">${esc(u.email||'')}</a><br><span id="sync">Conectando…</span>`;await load();live()}else{me=null;live();mode='wait';items=new Map();loaded=false;$('#status').textContent='Sin sesión';render();showLogin()}}
+function authForm(kind,msg,em){const E=esc(em||'');
+const H={in:`<form id="lf"><h2>Entrar</h2>${msg?`<p class="amsg">${esc(msg)}</p>`:''}<label class="fl">Correo<input id="le" type="email" required autocomplete="email" value="${E}"></label><label class="fl">Contraseña<input id="lp" type="password" required minlength="6" autocomplete="current-password"></label><button class="btn red" style="width:100%">Entrar</button><div class="alinks"><button type="button" class="lnk" data-auth="forgot">¿Has olvidado la contraseña?</button><button type="button" class="lnk" data-auth="up">¿No tienes cuenta? Regístrate</button></div></form>`,
+up:`<form id="rf"><h2>Crear tu cuenta</h2>${msg?`<p class="amsg">${esc(msg)}</p>`:'<p class="muted" style="margin-top:0">Gratis. Solo necesitas un correo y una contraseña.</p>'}<label class="fl">Correo<input id="re" type="email" required autocomplete="email" value="${E}"></label><label class="fl">Contraseña (mínimo 6 caracteres)<input id="rp" type="password" required minlength="6" autocomplete="new-password"></label><label class="fl">Repite la contraseña<input id="rp2" type="password" required minlength="6" autocomplete="new-password"></label><button class="btn red" style="width:100%">Registrarme</button><div class="alinks"><button type="button" class="lnk" data-auth="in">¿Ya tienes cuenta? Entra</button></div></form>`,
+forgot:`<form id="ff"><h2>Recuperar contraseña</h2><p class="muted" style="margin-top:0">${msg?esc(msg):'Te enviamos un correo con un enlace para poner una contraseña nueva.'}</p><label class="fl">Correo<input id="fe" type="email" required autocomplete="email" value="${E}"></label><button class="btn red" style="width:100%">Enviar enlace</button><div class="alinks"><button type="button" class="lnk" data-auth="in">Volver a entrar</button></div></form>`,
+newpw:`<form id="npf"><h2>Nueva contraseña</h2><label class="fl">Contraseña nueva<input id="np1" type="password" required minlength="6" autocomplete="new-password"></label><label class="fl">Repítela<input id="np2" type="password" required minlength="6" autocomplete="new-password"></label><button class="btn red" style="width:100%">Guardar contraseña</button></form>`};
+$('#md').innerHTML=H[kind]+`<div class="mact"><button type="button" class="btn ghost" id="mx">Cerrar</button></div>`;cur=null;$('#ov').hidden=false;const f=$('#md').querySelector('input:not([value]),input[value=""]')||$('#md input');if(f)f.focus()}
+const showLogin=m=>authForm('in',m);
+function onUser(u){me=u;document.body.classList.toggle('out',!u);$('#landing').hidden=!!u;
+if(u){$('#ov').hidden=true;mode='db';$('#status').innerHTML=`<a href="#usuario" style="color:#fff;font-weight:600">${esc(u.email||'')}</a><br><span id="sync">Conectando…</span>`;load().then(live)}
+else{live();mode='wait';items=new Map();loaded=false;$('#status').textContent='Sin sesión'}}
 function boot(){if(CFG.url&&CFG.key&&window.supabase){
 sb=window.supabase.createClient(CFG.url,CFG.key);
 sb.auth.getSession().then(({data})=>onUser(data.session?data.session.user:null));
-sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'&&(!me||me.id!==s.user.id))onUser(s.user);if(ev==='SIGNED_OUT')onUser(null)});
+sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){if(s)onUser(s.user);setTimeout(()=>authForm('newpw'),300);return}if(ev==='SIGNED_IN'&&(!me||me.id!==s.user.id))onUser(s.user);if(ev==='SIGNED_OUT')onUser(null)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)load()});
-}else goLocal()}
-document.addEventListener('submit',async e=>{
-if(e.target.id!=='lf')return;e.preventDefault();e.stopImmediatePropagation();
-const{error}=await sb.auth.signInWithPassword({email:$('#le').value.trim(),password:$('#lp').value});
-if(error)showLogin(error.message==='Email not confirmed'?'Confirma tu correo con el enlace que te enviamos y vuelve a entrar.':'Correo o contraseña incorrectos.')},true);
-document.addEventListener('click',async e=>{
-if(e.target.id==='lo'){await sb.auth.signOut();return}
-if(e.target.id!=='lsu')return;e.stopImmediatePropagation();
-const em=$('#le').value.trim(),pw=$('#lp').value;if(!em||pw.length<6)return showLogin('Escribe un correo y una contraseña de al menos 6 caracteres.');
+}else{$('#landing').hidden=false;$('#lerr').hidden=false}}
+const busy=(f,on)=>{const b=f.querySelector('.btn.red');if(b){b.disabled=on;b.style.opacity=on?.6:1}};
+document.addEventListener('submit',async e=>{const f=e.target;if(!['lf','rf','ff','npf'].includes(f.id))return;e.preventDefault();e.stopImmediatePropagation();busy(f,true);
+try{
+if(f.id==='lf'){const em=$('#le').value.trim();const{error}=await sb.auth.signInWithPassword({email:em,password:$('#lp').value});if(error)authForm('in',error.message==='Email not confirmed'?'Aún no has confirmado tu correo. Pulsa el enlace que te enviamos y vuelve a entrar.':'Correo o contraseña incorrectos.',em);return}
+if(f.id==='rf'){const em=$('#re').value.trim(),pw=$('#rp').value;if(pw!==$('#rp2').value)return authForm('up','Las contraseñas no coinciden.',em);
 const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});
-if(error)return showLogin(error.message);if(!data.session)showLogin('Cuenta creada. Revisa tu correo, pulsa el enlace de confirmación y luego entra aquí.')},true);
+if(error)return authForm('up',/registered|exists/i.test(error.message)?'Ya hay una cuenta con ese correo. Entra con ella.':error.message,em);
+if(!data.session)authForm('in','¡Cuenta creada! Te hemos enviado un correo: pulsa el enlace para confirmarla y después entra aquí.',em);return}
+if(f.id==='ff'){const em=$('#fe').value.trim();await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});authForm('in','Si ese correo tiene cuenta, te llegará un enlace para cambiar la contraseña.',em);return}
+if(f.id==='npf'){const a=$('#np1').value;if(a!==$('#np2').value)return toast('Las contraseñas no coinciden');const{error}=await sb.auth.updateUser({password:a});if(error)return toast('No se pudo cambiar la contraseña');close();toast('Contraseña cambiada')}
+}finally{busy(f,false)}},true);
+document.addEventListener('click',e=>{const a=e.target.closest('[data-auth]');if(!a)return;e.stopImmediatePropagation();if(!sb)return toast('No se puede conectar ahora mismo');const em=($('#md input[type=email]')||{}).value;authForm(a.dataset.auth,'',em)},true);
 
 /* ---------- toast ---------- */
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
@@ -611,7 +674,7 @@ if(D.lc){const l={...items.get(D.lc)};l.items=(l.items||[]).filter(i=>!i.done);r
 if(D.uact){const a=D.uact;
 if(a==='out'){sb.auth.signOut();return}
 if(a==='outall'){sb.auth.signOut({scope:'global'});return}
-if(a==='in')return showLogin();
+if(a==='in')return authForm('in');
 if(a==='export'){const data=JSON.stringify({app:'mi-agenda',version:1,exported:new Date().toISOString(),items:[...items.values()]},null,1);const u=URL.createObjectURL(new Blob([data],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='mi-agenda-'+TD()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return toast('Copia descargada')}
 if(a==='wipe'){if(!armed){armed=true;g.textContent='¿Seguro? Se borra todo. Pulsa otra vez';setTimeout(()=>{armed=false},6000);return}armed=false;[...items.keys()].forEach(id=>del(id));return toast('Datos borrados')}}
 if(D.fset)return finOpen();
@@ -663,6 +726,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden&&!
 function defaults(k){const o={id:rid(k),k};if(k==='ev'||k==='tx'||k==='rem')o.date=k==='ev'&&view==='agenda'?selD:TD();if(k==='task'){o.prio='1';o.done=false}if(k==='tx'||k==='rec'){o.type='out';o.acc=fin().acc[0].id}if(k==='rec')o.day=1;if(k==='proj')o.status='run';if(k==='hab'){o.days=[0,1,2,3,4,5,6];o.log={};o.from=TD()}if(k==='env'){o.log=[];o.order=Date.now()}if(k==='goal'){o.current=0;o.step=1}if(k==='list')o.items=[];if(k==='note'&&nf)o.tag=nf;return o}
 let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{q=e.target.value.trim();render()},150)});
 addEventListener('focus',()=>render());
+{const d=new Date();$('#lday').innerHTML=`<b>${d.getDate()}</b><span>${DIA[d.getDay()]}<br><small>${MES[d.getMonth()]}</small></span>`}
 route();boot();
 }
 </script>
