@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mi agenda</title>
 <meta name="claude:search" content="Agenda personal para organizar el día a día: panel Hoy, calendario mensual, recordatorios, tareas, listas, proyectos, bloc de notas, hábitos, metas con barra de progreso, finanzas con presupuesto y sobres de ahorro. Se añaden y marcan elementos con formularios y casillas, con búsqueda global y modo oscuro. Parece una agenda de papel con tapa roja convertida en app, al estilo de un planificador o bullet journal.">
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
@@ -187,6 +187,53 @@ main{padding-top:16px}
 select.chip{appearance:auto}
 .usel{font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .mthm{display:none}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sadd{display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:#8e0d24;border:0;border-radius:12px;font-weight:700;padding:10px;min-height:44px;margin:0 2px 10px}
+.nav .gl{font-size:12px;font-weight:600;opacity:.75;padding:12px 12px 3px}
+.nav a{justify-content:flex-start;gap:11px;padding:7px 12px;min-height:40px}
+.nav a .n{margin-left:auto}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 10px 4px;border-top:1px solid #ffffff33;color:#fff;text-decoration:none;border-radius:0}
+.me:hover b{text-decoration:underline}
+.av{width:34px;height:34px;border-radius:50%;background:var(--hi);color:#1b1718;display:grid;place-items:center;font-weight:800;flex:none;text-decoration:none}
+.me .mt{display:flex;flex-direction:column;line-height:1.25;overflow:hidden}
+.me b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me small{font-size:12px;opacity:.85;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:#7CF0A9;display:inline-block;margin-right:5px}
+.mob{display:none!important}
+.ib{width:42px;height:42px;border-radius:50%;background:var(--soft);border:0;display:grid;place-items:center;color:var(--ink)}
+.top #addb{display:none}
+.fab{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:var(--cover);color:#fff;border:0;place-items:center;box-shadow:0 8px 20px #b3122e55;z-index:12}
+.fab svg.i{width:26px;height:26px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);grid-template-columns:repeat(5,1fr);padding:6px 4px calc(8px + env(safe-area-inset-bottom,0px));z-index:11}
+.tabbar a,.tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted);text-decoration:none;background:none;border:0;padding:4px 0;min-height:48px;justify-content:center}
+.tabbar .on{color:var(--cover)}
+.tabbar .bd{position:absolute;top:4px;left:calc(50% + 6px);width:8px;height:8px;border-radius:50%;background:var(--cover)}
+.sheetov{position:fixed;inset:0;background:#0006;z-index:15;display:flex;align-items:flex-end}
+.sheetov[hidden]{display:none}
+.sheet{background:var(--bg);width:100%;border-radius:22px 22px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));max-height:85%;overflow:auto}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.meb{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:10px 12px;color:var(--ink);text-decoration:none;margin-bottom:6px}
+.meb small{color:var(--muted)}
+.sg{font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 5px}
+.sgr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sgr a{background:var(--soft);border-radius:12px;padding:12px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--ink);text-decoration:none;min-height:48px}
+.sgr a svg{color:var(--cover)}
+.sgr a.on{outline:2px solid var(--cover)}
+@media(max-width:760px){
+.side{display:none}
+.mob{display:grid!important}
+.toast{bottom:150px}
+.tabbar.mob{display:grid!important}
+.toast{bottom:150px}
+main{padding-bottom:110px}
+.top{flex-wrap:nowrap;gap:10px}
+.top h1{flex:1 1 auto!important;font-size:30px}
+.search{display:none}
+body.sopen .search{display:block;position:absolute;left:0;right:0;top:54px;z-index:5}
+.top{position:relative}
+body.sopen .top{margin-bottom:70px}
+.av.mob{width:40px;height:40px}
+}
 body.out .app{display:none}
 #landing[hidden]{display:none}
 .lhero{background:var(--cover);color:#fff;padding:clamp(28px,5vw,72px) max(5vw,16px)}
@@ -247,21 +294,41 @@ body.out .app{display:none}
 <div><b>En todos tus dispositivos</b><p>Lo que cambias en el móvil aparece al momento en el ordenador. Tus datos solo los ves tú.</p></div>
 </div><div class="steps" style="margin-top:24px"><button class="btn red lbig" data-auth="up">Crear mi cuenta gratis</button><button class="btn ghost lbig" data-auth="in">Ya tengo cuenta</button></div></section>
 </div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-hoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-agenda" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+<symbol id="i-recordatorios" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+<symbol id="i-tareas" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
+<symbol id="i-proyectos" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="i-habitos" viewBox="0 0 24 24"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+<symbol id="i-metas" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+<symbol id="i-listas" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="i-notas" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></symbol>
+<symbol id="i-finanzas" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20M16 15h2"/></symbol>
+<symbol id="i-ahorros" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-srch" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+<symbol id="i-mas" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+</svg>
 <div class="app">
 <aside class="side">
-<div class="brand"><span>Mi agenda</span>
-<select id="thm2" class="mthm" aria-label="Tema" style="background:var(--cover2);border:1px solid #ffffff55;border-radius:8px;padding:4px;color:#fff;font-size:14px"><option value="">Auto</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></div>
+<div class="brand">Mi agenda</div>
+<button class="sadd js-add"><svg class="i"><use href="#i-plus"/></svg>Añadir</button>
 <nav class="nav" id="nav"></nav>
-<div class="sfoot"><div id="status">Conectando…</div>
-<label>Tema<select id="thm" aria-label="Tema"><option value="">Automático</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></label></div>
+<a href="#usuario" class="me" id="mechip"><span class="av" id="av">·</span><span class="mt"><b id="mename">Tu cuenta</b><small><i class="dot"></i><span id="sync">Conectando…</span></small></span></a>
+<span id="status" hidden></span>
 </aside>
 <main>
 <div class="top"><h1 id="ttl">Hoy</h1>
-<div class="search"><input id="q" type="search" placeholder="Buscar en todo…" aria-label="Buscar en todo" autocomplete="off"></div>
-<button class="btn red" id="addb">+ Añadir</button></div>
+<div class="search" id="sbox"><input id="q" type="search" placeholder="Buscar en todo…" aria-label="Buscar en todo" autocomplete="off"></div>
+<button class="ib mob" id="sbtn" aria-label="Buscar"><svg class="i"><use href="#i-srch"/></svg></button>
+<a href="#usuario" class="av mob" id="av2" aria-label="Tu cuenta">·</a></div>
 <div id="view"></div>
 </main>
 </div>
+<button class="fab mob js-add" aria-label="Añadir"><svg class="i"><use href="#i-plus"/></svg></button>
+<nav class="tabbar mob" id="tabbar"></nav>
+<div class="sheetov" id="sheet" hidden><div class="sheet" id="sheetin"></div></div>
 <div class="ov" id="ov" hidden><div class="modal" role="dialog" aria-modal="true" id="md"></div></div>
 <div class="toast" id="toast" hidden></div>
 <script>
@@ -285,6 +352,7 @@ const eur=n=>{try{return new Intl.NumberFormat('es-ES',{style:'currency',currenc
 const accOf=t=>{const A=fin().acc;return A.some(a=>a.id===t.acc)?t.acc:A[0].id};
 const dim=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
 const rid=k=>k+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const GROUPS=[[null,['hoy']],['Organízate',['agenda','recordatorios','tareas','proyectos']],['Hábitos y metas',['habitos','metas']],['Apuntes',['listas','notas']],['Dinero',['finanzas','ahorros']]];
 const VIEWS=[['hoy','Hoy'],['agenda','Agenda'],['recordatorios','Recordatorios'],['tareas','Tareas'],['habitos','Hábitos'],['metas','Metas'],['listas','Listas'],['proyectos','Proyectos'],['notas','Notas'],['finanzas','Finanzas'],['ahorros','Ahorros'],['usuario','Usuario']];
 const KIND={agenda:'ev',recordatorios:'rem',tareas:'task',habitos:'hab',metas:'goal',listas:'list',proyectos:'proj',notas:'note',finanzas:'tx',ahorros:'env'};
 const CATS=['Comida','Casa','Transporte','Ocio','Salud','Ropa','Suscripciones','Regalos','Otros'];
@@ -293,10 +361,10 @@ const ST={idea:'Idea',run:'En marcha',pause:'En pausa',done:'Terminado'};
 const REP={'':'',d:'Cada día',w:'Cada semana',m:'Cada mes',y:'Cada año'};
 
 /* ---------- theme ---------- */
-const setTheme=v=>{if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;$('#thm').value=v;$('#thm2').value=v;try{localStorage.setItem('mi-agenda-tema',v)}catch(e){}};
+const setTheme=v=>{if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;try{localStorage.setItem('mi-agenda-tema',v)}catch(e){}};
 let th='';try{th=localStorage.getItem('mi-agenda-tema')||''}catch(e){}
 if(th)setTheme(th);
-$('#thm').onchange=e=>setTheme(e.target.value);$('#thm2').onchange=e=>setTheme(e.target.value);
+
 
 /* ---------- state ---------- */
 let view='hoy',q='',tf='pend',nf='',calM=null,selD=TD(),finM=TD().slice(0,7),wkOff=0,finT='all',finC='',finA='',fsd=null;
@@ -321,7 +389,7 @@ let chan=null;
 function live(){if(chan)sb.removeChannel(chan);chan=null;if(!me)return;
 chan=sb.channel('agenda-'+me.id).on('postgres_changes',{event:'*',schema:'public',table:T,filter:'user_id=eq.'+me.id},p=>{
 if(p.eventType==='DELETE'){if(p.old&&p.old.id&&items.has(p.old.id)){items.delete(p.old.id);render()}return}
-const r=p.new;if(!r||!r.id)return;const o={...r.data,id:r.id},c=items.get(r.id);if(c&&(c.upd||0)>(o.upd||0))return;items.set(r.id,o);render()}).subscribe(st=>{if(st==='SUBSCRIBED'){$('#sync').textContent='Sincronizado en tiempo real';load()}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){$('#sync').textContent='Sincroniza al volver a la pestaña'}})}
+const r=p.new;if(!r||!r.id)return;const o={...r.data,id:r.id},c=items.get(r.id);if(c&&(c.upd||0)>(o.upd||0))return;items.set(r.id,o);render()}).subscribe(st=>{if(st==='SUBSCRIBED'){$('#sync').textContent='Sincronizado';load()}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){$('#sync').textContent='Sincroniza al volver'}})}
 function putMany(L){L.forEach(o=>{o.upd=Date.now();items.set(o.id,o)});render();if(mode==='db'){sb.from(T).upsert(L.map(o=>({user_id:me.id,id:o.id,kind:o.k,data:o,updated_at:new Date().toISOString()})),{onConflict:'user_id,id'}).then(r=>{if(r.error)toast('No se pudieron guardar los ejemplos')})}else lsSave()}
 function authForm(kind,msg,em){const E=esc(em||'');
 const H={in:`<form id="lf"><h2>Entrar</h2>${msg?`<p class="amsg">${esc(msg)}</p>`:''}<label class="fl">Correo<input id="le" type="email" required autocomplete="email" value="${E}"></label><label class="fl">Contraseña<input id="lp" type="password" required minlength="6" autocomplete="current-password"></label><button class="btn red" style="width:100%">Entrar</button><div class="alinks"><button type="button" class="lnk" data-auth="forgot">¿Has olvidado la contraseña?</button><button type="button" class="lnk" data-auth="up">¿No tienes cuenta? Regístrate</button></div></form>`,
@@ -331,7 +399,7 @@ newpw:`<form id="npf"><h2>Nueva contraseña</h2><label class="fl">Contraseña nu
 $('#md').innerHTML=H[kind]+`<div class="mact"><button type="button" class="btn ghost" id="mx">Cerrar</button></div>`;cur=null;$('#ov').hidden=false;const f=$('#md').querySelector('input:not([value]),input[value=""]')||$('#md input');if(f)f.focus()}
 const showLogin=m=>authForm('in',m);
 function onUser(u){me=u;document.body.classList.toggle('out',!u);$('#landing').hidden=!!u;
-if(u){$('#ov').hidden=true;mode='db';$('#status').innerHTML=`<a href="#usuario" style="color:#fff;font-weight:600">${esc(u.email||'')}</a><br><span id="sync">Conectando…</span>`;load().then(live)}
+if(u){$('#ov').hidden=true;mode='db';load().then(live)}
 else{live();mode='wait';items=new Map();loaded=false;$('#status').textContent='Sin sesión'}}
 function boot(){if(CFG.url&&CFG.key&&window.supabase){
 sb=window.supabase.createClient(CFG.url,CFG.key);
@@ -547,6 +615,14 @@ ${[...items.values()].some(o=>o.ej)?'<button class="btn ghost" data-clr="1">Borr
 <div class="steps" style="margin-top:12px"><button class="btn ghost sm" data-fset="1">Cuentas, categorías y presupuestos</button></div></section>
 </div></div>`}
 
+function drawSheet(){const VN=Object.fromEntries(VIEWS),nm=$('#mename').textContent;
+$('#sheetin').innerHTML=`<div class="grab"></div><a href="#usuario" class="meb"><span class="av">${esc($('#av').textContent)}</span><span style="flex:1"><b>${esc(nm)}</b><br><small>Cuenta, ajustes y copia</small></span>›</a>`+GROUPS.slice(1).map(([g,ks])=>{const r=ks.filter(k=>!['agenda','tareas','finanzas'].includes(k));return r.length?`<div class="sg">${g}</div><div class="sgr">${r.map(k=>`<a href="#${k}" class="${view===k?'on':''}"><svg class="i"><use href="#i-${k}"/></svg>${VN[k]}</a>`).join('')}</div>`:''}).join('')}
+document.addEventListener('click',e=>{
+if(e.target.closest('#morebtn')){drawSheet();$('#sheet').hidden=false;return}
+if(e.target.id==='sheet'||e.target.closest('#sheetin a')){$('#sheet').hidden=true;return}
+if(e.target.closest('#sbtn')){const o=document.body.classList.toggle('sopen');if(o)$('#q').focus();else{$('#q').value='';q='';render()}}});
+addEventListener('hashchange',()=>{$('#sheet').hidden=true});
+
 function vSearch(){
 const w=q.toLowerCase(),hit=o=>JSON.stringify([o.title,o.name,o.body,o.desc,o.note,o.place,o.tag,o.cat,(o.items||[]).map(i=>i.t)]).toLowerCase().includes(w);
 const N={env:'Sobre de ahorro',ev:'Evento',rem:'Recordatorio',task:'Tarea',hab:'Hábito',goal:'Meta',list:'Lista',proj:'Proyecto',note:'Nota',tx:'Movimiento',rec:'Movimiento fijo'};
@@ -558,7 +634,12 @@ const V={hoy:vHoy,agenda:vAgenda,recordatorios:vRec,tareas:vTareas,habitos:vHab,
 function render(){
 const t=TD(),nT=all('task').filter(x=>!x.done&&x.due&&x.due<=t).length,nR=all('rem').filter(r=>!r.done&&r.date&&r.date<=t).length,nH=all('hab').filter(h=>habDue(h,t)&&!(h.log||{})[t]).length;
 const B={tareas:nT,recordatorios:nR,habitos:nH};
-$('#nav').innerHTML=VIEWS.map(([k,n])=>`<a href="#${k}" class="${view===k&&!q?'on':''}">${n}${B[k]?`<span class="n">${B[k]}</span>`:''}</a>`).join('');
+const VN=Object.fromEntries(VIEWS),ic=k=>`<svg class="i"><use href="#i-${k}"/></svg>`,lk=k=>`<a href="#${k}" class="${view===k&&!q?'on':''}">${ic(k)}<span>${VN[k]}</span>${B[k]?`<span class="n">${B[k]}</span>`:''}</a>`;
+$('#nav').innerHTML=GROUPS.map(([g,ks])=>(g?`<div class="gl">${g}</div>`:'')+ks.map(lk).join('')).join('');
+const inBar=['hoy','agenda','tareas','finanzas'],act=view==='ahorros'?'finanzas':view;
+$('#tabbar').innerHTML=inBar.map(k=>`<a href="#${k}" class="${act===k?'on':''}">${ic(k)}<span>${k==='finanzas'?'Dinero':VN[k]}</span>${B[k]?'<i class="bd"></i>':''}</a>`).join('')+`<button id="morebtn" class="${!inBar.includes(act)?'on':''}">${ic('mas')}<span>Más</span>${['recordatorios','habitos'].some(k=>B[k])?'<i class="bd"></i>':''}</button>`;
+const nm=prefs().name||(me&&me.email?me.email.split('@')[0]:'Tu cuenta');$('#mename').textContent=nm;$('#av').textContent=$('#av2').textContent=(nm[0]||'·').toUpperCase();
+if(!$('#sheet').hidden)drawSheet();
 $('#ttl').textContent=q?'Resultados':view==='hoy'&&prefs().name?'Hola, '+prefs().name:VIEWS.find(v=>v[0]===view)[1];
 const real=[...items.values()].filter(o=>o.k!=='set');
 let pre='';
@@ -653,11 +734,11 @@ return L}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
-const g=e.target.closest('[data-uact],[data-envto],[data-envgo],[data-amt],[data-envdel],[data-envlink],[data-fset],[data-fadd],[data-fx],[data-recgo],[data-recall],[data-ft],[data-new],[data-edit],[data-day],[data-cal],[data-tf],[data-nf],[data-fm],[data-wk],[data-hab],[data-gs],[data-ld],[data-lc],[data-budget],[data-seed],[data-blank],[data-imp],[data-clr],#mx,#mdel,#addb,#ov');
+const g=e.target.closest('.js-add,[data-uact],[data-envto],[data-envgo],[data-amt],[data-envdel],[data-envlink],[data-fset],[data-fadd],[data-fx],[data-recgo],[data-recall],[data-ft],[data-new],[data-edit],[data-day],[data-cal],[data-tf],[data-nf],[data-fm],[data-wk],[data-hab],[data-gs],[data-ld],[data-lc],[data-budget],[data-seed],[data-blank],[data-imp],[data-clr],#mx,#mdel,#addb,#ov');
 if(!g)return;const D=g.dataset;
 if(g.id==='ov'){if(e.target===g&&!g.dataset.lock)close();return}
 if(g.id==='mx')return close();
-if(g.id==='addb'){const k=KIND[view];return k&&!q?openForm(k,defaults(k)):chooser()}
+if(g.classList.contains('js-add')){const k=KIND[view];return k&&!q?openForm(k,defaults(k)):chooser()}
 if(g.id==='mdel'){if(!armed){armed=true;g.textContent='¿Seguro? Pulsa otra vez';return}del(cur.o.id);return close()}
 if(D.new){const o=defaults(D.new);if(D.date){o.date=D.date;if(D.new==='task')o.due=D.date}if(D.proj)o.proj=D.proj;return openForm(D.new,o)}
 if(D.edit){const o=items.get(D.edit);if(!o)return;if(o.k==='list'&&e.target.closest('.card')&&!e.target.closest('h3'))return;return openForm(o.k,o)}
