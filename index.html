@@ -254,9 +254,15 @@ async function load(){
 const{data,error}=await sb.from(T).select('id,data').eq('user_id',me.id).limit(10000);
 if(error){toast('No se pudieron cargar tus datos');$('#status').textContent='Sin conexión con tus datos';return}
 items=new Map(data.map(r=>[r.id,{...r.data,id:r.id}]));loaded=true;render()}
+let chan=null;
+function live(){if(chan)sb.removeChannel(chan);chan=null;if(!me)return;
+chan=sb.channel('agenda-'+me.id).on('postgres_changes',{event:'*',schema:'public',table:T,filter:'user_id=eq.'+me.id},p=>{
+if(p.eventType==='DELETE'){if(p.old&&p.old.id&&items.has(p.old.id)){items.delete(p.old.id);render()}return}
+const r=p.new;if(!r||!r.id)return;const o={...r.data,id:r.id},c=items.get(r.id);if(c&&(c.upd||0)>(o.upd||0))return;items.set(r.id,o);render()}).subscribe(st=>{if(st==='SUBSCRIBED'){$('#sync').textContent='Sincronizado en tiempo real';load()}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){$('#sync').textContent='Sincroniza al volver a la pestaña'}})}
+function putMany(L){L.forEach(o=>{o.upd=Date.now();items.set(o.id,o)});render();if(mode==='db'){sb.from(T).upsert(L.map(o=>({user_id:me.id,id:o.id,kind:o.k,data:o,updated_at:new Date().toISOString()})),{onConflict:'user_id,id'}).then(r=>{if(r.error)toast('No se pudieron guardar los ejemplos')})}else lsSave()}
 function showLogin(msg){
 $('#md').innerHTML=`<form id="lf"><h2>Entra en tu agenda</h2>${msg?`<p class="muted" style="margin-top:0">${esc(msg)}</p>`:''}<label class="fl">Correo<input id="le" type="email" required autocomplete="email"></label><label class="fl">Contraseña<input id="lp" type="password" required minlength="6" autocomplete="current-password"></label><div class="mact"><button type="button" class="btn ghost" id="lsu">Crear cuenta</button><button class="btn red">Entrar</button></div></form>`;$('#ov').hidden=false;$('#ov').dataset.lock='1';$('#le').focus()}
-async function onUser(u){me=u;if(u){$('#ov').hidden=true;delete $('#ov').dataset.lock;mode='db';$('#status').innerHTML=`${esc(u.email||'')}<br><button class="btn ghost sm" id="lo" style="margin-top:6px;color:#fff;background:transparent;border-color:#ffffff88">Cerrar sesión</button>`;await load()}else{mode='wait';items=new Map();loaded=false;$('#status').textContent='Sin sesión';render();showLogin()}}
+async function onUser(u){me=u;if(u){$('#ov').hidden=true;delete $('#ov').dataset.lock;mode='db';$('#status').innerHTML=`${esc(u.email||'')}<br><span id="sync">Conectando…</span><br><button class="btn ghost sm" id="lo" style="margin-top:6px;color:#fff;background:transparent;border-color:#ffffff88">Cerrar sesión</button>`;await load();live()}else{me=null;live();mode='wait';items=new Map();loaded=false;$('#status').textContent='Sin sesión';render();showLogin()}}
 function boot(){if(CFG.url&&CFG.key&&window.supabase){
 sb=window.supabase.createClient(CFG.url,CFG.key);
 sb.auth.getSession().then(({data})=>onUser(data.session?data.session.user:null));
@@ -504,7 +510,7 @@ if(D.gs){const o={...items.get(D.gs)};o.current=Math.max(0,Math.round(((+o.curre
 if(D.ld){const l={...items.get(D.ld)};l.items=(l.items||[]).filter((_,i)=>i!==+D.i);return put(l)}
 if(D.lc){const l={...items.get(D.lc)};l.items=(l.items||[]).filter(i=>!i.done);return put(l)}
 if(D.budget)return budgets();
-if(D.seed){g.disabled=true;seed().forEach(put);return toast('Ejemplos cargados')}
+if(D.seed){g.disabled=true;putMany(seed());return toast('Ejemplos cargados')}
 if(D.blank)return put({...settings(),started:true});
 if(D.imp){Object.values(lsGet()).forEach(o=>o&&o.id&&put(o));return toast('Datos traídos de este navegador')}
 if(D.clr){[...items.values()].filter(o=>o.ej).forEach(o=>del(o.id));return toast('Ejemplos borrados')}

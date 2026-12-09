@@ -13,3 +13,6 @@ create policy "agenda: leer lo mio" on public.agenda_items for select to authent
 create policy "agenda: crear lo mio" on public.agenda_items for insert to authenticated with check ((select auth.uid()) = user_id);
 create policy "agenda: editar lo mio" on public.agenda_items for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 create policy "agenda: borrar lo mio" on public.agenda_items for delete to authenticated using ((select auth.uid()) = user_id);
+-- Sincronización en tiempo real entre dispositivos
+alter table public.agenda_items replica identity full;
+alter publication supabase_realtime add table public.agenda_items;
