@@ -46,7 +46,7 @@ main{padding:24px max(4vw,16px) 60px;max-width:1240px;width:100%}
 .btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.ck:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 .banner{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:14px}
 .grid{display:grid;gap:18px}
-.g2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.g2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}
 .g3{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 .panel h2{font-size:19px;margin:0 0 10px;font-weight:800;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -185,6 +185,7 @@ main{padding-top:16px}
 .fsr input{font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .modal h3{font-size:17px;margin:18px 0 6px}
 select.chip{appearance:auto}
+.usel{font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .mthm{display:none}
 @media(max-width:760px){.mthm{display:inline-block}}
 @media(prefers-reduced-motion:no-preference){.ck:checked,.hc.yes{animation:pop .22s ease-out}}
@@ -230,7 +231,7 @@ const eur=n=>{try{return new Intl.NumberFormat('es-ES',{style:'currency',currenc
 const accOf=t=>{const A=fin().acc;return A.some(a=>a.id===t.acc)?t.acc:A[0].id};
 const dim=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
 const rid=k=>k+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const VIEWS=[['hoy','Hoy'],['agenda','Agenda'],['recordatorios','Recordatorios'],['tareas','Tareas'],['habitos','Hábitos'],['metas','Metas'],['listas','Listas'],['proyectos','Proyectos'],['notas','Notas'],['finanzas','Finanzas'],['ahorros','Ahorros']];
+const VIEWS=[['hoy','Hoy'],['agenda','Agenda'],['recordatorios','Recordatorios'],['tareas','Tareas'],['habitos','Hábitos'],['metas','Metas'],['listas','Listas'],['proyectos','Proyectos'],['notas','Notas'],['finanzas','Finanzas'],['ahorros','Ahorros'],['usuario','Usuario']];
 const KIND={agenda:'ev',recordatorios:'rem',tareas:'task',habitos:'hab',metas:'goal',listas:'list',proyectos:'proj',notas:'note',finanzas:'tx',ahorros:'env'};
 const CATS=['Comida','Casa','Transporte','Ocio','Salud','Ropa','Suscripciones','Regalos','Otros'];
 const INC=['Nómina','Extra','Otros ingresos'];
@@ -257,11 +258,11 @@ const settings=()=>items.get('set-main')||{id:'set-main',k:'set',budgets:{}};
 function write(id,fn){chains[id]=(chains[id]||Promise.resolve()).then(async()=>{const r=await fn();if(r&&r.error)throw r.error}).catch(e=>{console.error(e);toast('No se pudo guardar el cambio')})}
 function put(o){o=JSON.parse(JSON.stringify(o));o.upd=Date.now();items.set(o.id,o);render();if(mode==='db')write(o.id,()=>sb.from(T).upsert({user_id:me.id,id:o.id,kind:o.k,data:o,updated_at:new Date().toISOString()},{onConflict:'user_id,id'}));else lsSave()}
 function del(id){items.delete(id);render();if(mode==='db')write(id,()=>sb.from(T).delete().eq('user_id',me.id).eq('id',id));else lsSave()}
-function goLocal(){mode='local';items=new Map(Object.entries(lsGet()));loaded=true;$('#status').textContent='Guardado solo en este navegador';render()}
+function goLocal(){mode='local';items=new Map(Object.entries(lsGet()));loaded=true;$('#status').textContent='Guardado solo en este navegador';if(!location.hash)route();else render()}
 async function load(){
 const{data,error}=await sb.from(T).select('id,data').eq('user_id',me.id).limit(10000);
 if(error){toast('No se pudieron cargar tus datos');$('#status').textContent='Sin conexión con tus datos';return}
-items=new Map(data.map(r=>[r.id,{...r.data,id:r.id}]));loaded=true;render()}
+items=new Map(data.map(r=>[r.id,{...r.data,id:r.id}]));const first=!loaded;loaded=true;if(first&&!location.hash)route();else render()}
 let chan=null;
 function live(){if(chan)sb.removeChannel(chan);chan=null;if(!me)return;
 chan=sb.channel('agenda-'+me.id).on('postgres_changes',{event:'*',schema:'public',table:T,filter:'user_id=eq.'+me.id},p=>{
@@ -270,7 +271,7 @@ const r=p.new;if(!r||!r.id)return;const o={...r.data,id:r.id},c=items.get(r.id);
 function putMany(L){L.forEach(o=>{o.upd=Date.now();items.set(o.id,o)});render();if(mode==='db'){sb.from(T).upsert(L.map(o=>({user_id:me.id,id:o.id,kind:o.k,data:o,updated_at:new Date().toISOString()})),{onConflict:'user_id,id'}).then(r=>{if(r.error)toast('No se pudieron guardar los ejemplos')})}else lsSave()}
 function showLogin(msg){
 $('#md').innerHTML=`<form id="lf"><h2>Entra en tu agenda</h2>${msg?`<p class="muted" style="margin-top:0">${esc(msg)}</p>`:''}<label class="fl">Correo<input id="le" type="email" required autocomplete="email"></label><label class="fl">Contraseña<input id="lp" type="password" required minlength="6" autocomplete="current-password"></label><div class="mact"><button type="button" class="btn ghost" id="lsu">Crear cuenta</button><button class="btn red">Entrar</button></div></form>`;$('#ov').hidden=false;$('#ov').dataset.lock='1';$('#le').focus()}
-async function onUser(u){me=u;if(u){$('#ov').hidden=true;delete $('#ov').dataset.lock;mode='db';$('#status').innerHTML=`${esc(u.email||'')}<br><span id="sync">Conectando…</span><br><button class="btn ghost sm" id="lo" style="margin-top:6px;color:#fff;background:transparent;border-color:#ffffff88">Cerrar sesión</button>`;await load();live()}else{me=null;live();mode='wait';items=new Map();loaded=false;$('#status').textContent='Sin sesión';render();showLogin()}}
+async function onUser(u){me=u;if(u){$('#ov').hidden=true;delete $('#ov').dataset.lock;mode='db';$('#status').innerHTML=`<a href="#usuario" style="color:#fff;font-weight:600">${esc(u.email||'')}</a><br><span id="sync">Conectando…</span>`;await load();live()}else{me=null;live();mode='wait';items=new Map();loaded=false;$('#status').textContent='Sin sesión';render();showLogin()}}
 function boot(){if(CFG.url&&CFG.key&&window.supabase){
 sb=window.supabase.createClient(CFG.url,CFG.key);
 sb.auth.getSession().then(({data})=>onUser(data.session?data.session.user:null));
@@ -292,7 +293,8 @@ if(error)return showLogin(error.message);if(!data.session)showLogin('Cuenta crea
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
 
 let pendEnv=null;
-const route=()=>{const h=decodeURIComponent(location.hash.slice(1));if(h.startsWith('sobre-')){pendEnv=h.slice(6);view='ahorros'}else view=VIEWS.some(v=>v[0]===h)?h:'hoy';render()};
+const route=()=>{const h=decodeURIComponent(location.hash.slice(1));if(h.startsWith('sobre-')){pendEnv=h.slice(6);view='ahorros'}else view=VIEWS.some(v=>v[0]===h)?h:(VIEWS.some(v=>v[0]===prefs().start)?prefs().start:'hoy');render()};
+const prefs=()=>settings().prefs||{};
 addEventListener('hashchange',route);
 
 /* ---------- helpers ---------- */
@@ -341,7 +343,7 @@ ${pins.map(n=>`<section class="panel note" data-edit="${esc(n.id)}"><h2>${esc(n.
 
 function vAgenda(){
 const t=TD();if(!calM)calM=t.slice(0,7);
-const f=parse(calM+'-01'),start=addD(calM+'-01',-((f.getDay()+6)%7));
+const sun=prefs().week==='0',f=parse(calM+'-01'),start=addD(calM+'-01',-(sun?f.getDay():(f.getDay()+6)%7));
 const evs=all('ev'),rems=all('rem').filter(r=>!r.done),tks=all('task').filter(x=>!x.done&&x.due);
 let cells='';
 for(let i=0;i<42;i++){const s=addD(start,i);if(i===35&&s.slice(0,7)!==calM)break;
@@ -350,7 +352,7 @@ cells+=`<button data-day="${s}" class="${s.slice(0,7)!==calM?'out':''} ${s===t?'
 const se=evs.filter(e=>e.date===selD).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
 const sr=all('rem').filter(r=>r.date===selD),st=all('task').filter(x=>x.due===selD);
 return`<div class="grid g2"><section class="panel"><div class="calnav"><b>${mName(calM)}</b><button class="btn ghost sm" data-cal="-1" aria-label="Mes anterior">‹</button><button class="btn ghost sm" data-cal="0">Hoy</button><button class="btn ghost sm" data-cal="1" aria-label="Mes siguiente">›</button></div>
-<div class="cal">${DC.map(x=>`<div class="h">${x}</div>`).join('')}${cells}</div></section>
+<div class="cal">${(sun?['D',...DC.slice(0,6)]:DC).map(x=>`<div class="h">${x}</div>`).join('')}${cells}</div></section>
 <section class="panel"><h2>${DIA[parse(selD).getDay()]} ${fd(selD)} <button class="btn ghost sm" data-new="ev" data-date="${selD}">+ Evento</button></h2>
 ${se.length?`<div class="tl">${se.map(e=>`<time>${esc(e.time||'—')}</time><div class="it" data-edit="${esc(e.id)}"><b>${esc(e.title)}</b>${e.place||e.note?`<span>${esc([e.place,e.note].filter(Boolean).join(' · '))}</span>`:''}</div>`).join('')}</div>`:'<p class="empty">Sin eventos este día.</p>'}
 ${sr.length?'<h2 style="margin-top:14px">Recordatorios</h2>'+sr.map(remRow).join(''):''}
@@ -462,6 +464,26 @@ $('#md').innerHTML=`<h2>Este mes ya has cumplido el objetivo</h2><p style="margi
 ${others.length?`<div class="muted" style="font-size:14px;margin-bottom:6px">O guárdalo en otro sobre:</div>${others.map(([x,f])=>`<button class="btn ghost" data-envto="${esc(x.id)}" style="width:100%;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;text-align:left"><span>${esc(x.name)}</span><small class="muted" style="font-weight:500">${f===null?'Sin cantidad mensual':f>0?'Faltan '+eur(f)+' este mes':'Mes cumplido'}</small></button>`).join('')}`:''}
 <div class="mact"><button class="btn ghost" id="mx">Cancelar</button></div>`;$('#ov').hidden=false}
 
+function vUser(){const P=prefs(),n=[...items.values()].filter(o=>o.k!=='set').length,cnt={};[...items.values()].forEach(o=>{cnt[o.k]=(cnt[o.k]||0)+1});
+const sel=(id,opts,v)=>`<select id="${id}" class="usel">${opts.map(([a,b])=>`<option value="${a}" ${String(v)===a?'selected':''}>${b}</option>`).join('')}</select>`;
+return`<div class="grid g2"><div class="grid">
+<section class="panel"><h2>Tu cuenta</h2>${me?`<p style="margin:0 0 4px">Has iniciado sesión como <b>${esc(me.email||'')}</b>.</p><p class="muted" style="margin:0 0 14px;font-size:14px">Tus datos se guardan en tu cuenta y se sincronizan en todos tus dispositivos.</p>
+<div class="steps"><button class="btn ghost" data-uact="out">Cerrar sesión</button><button class="btn ghost" data-uact="outall">Cerrar sesión en todos los dispositivos</button></div>`:mode==='local'?`<p style="margin:0">Estás en modo local: los datos se guardan solo en este navegador.</p>`:`<p style="margin:0 0 12px">No has iniciado sesión.</p><button class="btn red" data-uact="in">Iniciar sesión</button>`}</section>
+${me?`<section class="panel"><h2>Cambiar contraseña</h2><form id="pwf" class="grid" style="gap:10px"><label class="fl" style="margin:0">Nueva contraseña<input id="pw1" type="password" minlength="6" required autocomplete="new-password"></label><label class="fl" style="margin:0">Repítela<input id="pw2" type="password" minlength="6" required autocomplete="new-password"></label><button class="btn" style="justify-self:start">Guardar contraseña</button></form></section>`:''}
+<section class="panel"><h2>Tus datos</h2><p class="muted" style="margin:0 0 12px;font-size:15px">${n} elementos guardados: ${cnt.task||0} tareas, ${cnt.ev||0} eventos, ${cnt.note||0} notas, ${cnt.tx||0} movimientos, ${cnt.env||0} sobres…</p>
+<div class="steps"><button class="btn ghost" data-uact="export">Descargar copia de seguridad</button><label class="btn ghost" style="display:inline-grid;place-items:center">Importar copia<input type="file" id="impf" accept=".json,application/json" hidden></label>
+${[...items.values()].some(o=>o.ej)?'<button class="btn ghost" data-clr="1">Borrar ejemplos</button>':''}<button class="btn ghost" data-uact="wipe" style="color:var(--bad);border-color:var(--bad)">Borrar todos mis datos</button></div></section>
+</div><div class="grid">
+<section class="panel"><h2>Preferencias</h2>
+<label class="fl">Tu nombre (para saludarte en Hoy)<input id="u-name" value="${esc(P.name||'')}" placeholder="Ej. Gerard" autocomplete="given-name"></label>
+<label class="fl">Pantalla al abrir la web${sel('u-start',VIEWS.filter(v=>v[0]!=='usuario'),P.start||'hoy')}</label>
+<label class="fl">La semana empieza en${sel('u-week',[['1','Lunes'],['0','Domingo']],P.week||'1')}</label>
+<label class="fl">Moneda${sel('u-cur',Object.entries(CUR),fin().cur)}</label>
+<label class="fl">Tema en este dispositivo${sel('u-theme',[['','Automático (como el sistema)'],['light','Claro'],['dark','Oscuro']],document.documentElement.dataset.theme||'')}</label>
+<p class="muted" style="font-size:14px;margin:0">Los cambios se guardan solos. El tema se elige por dispositivo; lo demás se sincroniza.</p>
+<div class="steps" style="margin-top:12px"><button class="btn ghost sm" data-fset="1">Cuentas, categorías y presupuestos</button></div></section>
+</div></div>`}
+
 function vSearch(){
 const w=q.toLowerCase(),hit=o=>JSON.stringify([o.title,o.name,o.body,o.desc,o.note,o.place,o.tag,o.cat,(o.items||[]).map(i=>i.t)]).toLowerCase().includes(w);
 const N={env:'Sobre de ahorro',ev:'Evento',rem:'Recordatorio',task:'Tarea',hab:'Hábito',goal:'Meta',list:'Lista',proj:'Proyecto',note:'Nota',tx:'Movimiento',rec:'Movimiento fijo'};
@@ -469,12 +491,12 @@ const r=[...items.values()].filter(o=>N[o.k]&&hit(o)).slice(0,80);
 return`<section class="panel">${r.map(o=>`<div class="row sr" data-edit="${esc(o.id)}"><span class="tag">${N[o.k]}</span><div class="t"><span>${esc(o.title||o.name||o.desc||'')}</span><small>${esc(o.k==='list'?(o.items||[]).map(i=>i.t).filter(t=>t.toLowerCase().includes(w)).join(', '):(o.body||o.note||o.place||'').slice(0,90))}</small></div>${o.date||o.due?`<span class="tag">${fd(o.date||o.due)}</span>`:''}</div>`).join('')||'<p class="empty">No hay resultados.</p>'}</section>`}
 
 /* ---------- render ---------- */
-const V={hoy:vHoy,agenda:vAgenda,recordatorios:vRec,tareas:vTareas,habitos:vHab,metas:vMetas,listas:vListas,proyectos:vProy,notas:vNotas,finanzas:vFin,ahorros:vAhorros};
+const V={hoy:vHoy,agenda:vAgenda,recordatorios:vRec,tareas:vTareas,habitos:vHab,metas:vMetas,listas:vListas,proyectos:vProy,notas:vNotas,finanzas:vFin,ahorros:vAhorros,usuario:vUser};
 function render(){
 const t=TD(),nT=all('task').filter(x=>!x.done&&x.due&&x.due<=t).length,nR=all('rem').filter(r=>!r.done&&r.date&&r.date<=t).length,nH=all('hab').filter(h=>habDue(h,t)&&!(h.log||{})[t]).length;
 const B={tareas:nT,recordatorios:nR,habitos:nH};
 $('#nav').innerHTML=VIEWS.map(([k,n])=>`<a href="#${k}" class="${view===k&&!q?'on':''}">${n}${B[k]?`<span class="n">${B[k]}</span>`:''}</a>`).join('');
-$('#ttl').textContent=q?'Resultados':VIEWS.find(v=>v[0]===view)[1];
+$('#ttl').textContent=q?'Resultados':view==='hoy'&&prefs().name?'Hola, '+prefs().name:VIEWS.find(v=>v[0]===view)[1];
 const real=[...items.values()].filter(o=>o.k!=='set');
 let pre='';
 if(!loaded)pre='<p class="empty">Cargando tus datos…</p>';
@@ -568,7 +590,7 @@ return L}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
-const g=e.target.closest('[data-envto],[data-envgo],[data-amt],[data-envdel],[data-envlink],[data-fset],[data-fadd],[data-fx],[data-recgo],[data-recall],[data-ft],[data-new],[data-edit],[data-day],[data-cal],[data-tf],[data-nf],[data-fm],[data-wk],[data-hab],[data-gs],[data-ld],[data-lc],[data-budget],[data-seed],[data-blank],[data-imp],[data-clr],#mx,#mdel,#addb,#ov');
+const g=e.target.closest('[data-uact],[data-envto],[data-envgo],[data-amt],[data-envdel],[data-envlink],[data-fset],[data-fadd],[data-fx],[data-recgo],[data-recall],[data-ft],[data-new],[data-edit],[data-day],[data-cal],[data-tf],[data-nf],[data-fm],[data-wk],[data-hab],[data-gs],[data-ld],[data-lc],[data-budget],[data-seed],[data-blank],[data-imp],[data-clr],#mx,#mdel,#addb,#ov');
 if(!g)return;const D=g.dataset;
 if(g.id==='ov'){if(e.target===g&&!g.dataset.lock)close();return}
 if(g.id==='mx')return close();
@@ -586,6 +608,12 @@ if(D.hab){const h={...items.get(D.hab)};h.log={...(h.log||{})};if(h.log[D.d])del
 if(D.gs){const o={...items.get(D.gs)};o.current=Math.max(0,Math.round(((+o.current||0)+(+D.v)*(+o.step||1))*100)/100);if(gPct(o)>=100&&+D.v>0)toast('¡Meta conseguida!');return put(o)}
 if(D.ld){const l={...items.get(D.ld)};l.items=(l.items||[]).filter((_,i)=>i!==+D.i);return put(l)}
 if(D.lc){const l={...items.get(D.lc)};l.items=(l.items||[]).filter(i=>!i.done);return put(l)}
+if(D.uact){const a=D.uact;
+if(a==='out'){sb.auth.signOut();return}
+if(a==='outall'){sb.auth.signOut({scope:'global'});return}
+if(a==='in')return showLogin();
+if(a==='export'){const data=JSON.stringify({app:'mi-agenda',version:1,exported:new Date().toISOString(),items:[...items.values()]},null,1);const u=URL.createObjectURL(new Blob([data],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='mi-agenda-'+TD()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return toast('Copia descargada')}
+if(a==='wipe'){if(!armed){armed=true;g.textContent='¿Seguro? Se borra todo. Pulsa otra vez';setTimeout(()=>{armed=false},6000);return}armed=false;[...items.keys()].forEach(id=>del(id));return toast('Datos borrados')}}
 if(D.fset)return finOpen();
 if(D.fadd){finRead();fsd[D.fadd].push(D.fadd==='acc'?{id:rid('acc'),name:'',ini:0}:{n:'',o:'',b:''});finDraw();const ins=document.querySelectorAll(`[data-fs^="${D.fadd}:"]`);const l=[...ins].filter(e=>/:(n|name)$/.test(e.dataset.fs)).pop();if(l)l.focus();return}
 if(D.fx){finRead();const[gr,i]=D.fx.split(':');fsd[gr].splice(+i,1);return finDraw()}
@@ -606,6 +634,10 @@ document.addEventListener('change',e=>{
 const g=e.target,D=g.dataset;
 if(g.id==='f-type'&&$('#f-cat')){$('#f-cat').innerHTML=catOpts(g.value,'');return}
 if(g.id==='finC'){finC=g.value;return render()}
+if(g.id==='u-theme')return setTheme(g.value);
+if(g.id==='u-cur'){const f=settings().fin||{};return put({...settings(),fin:{...f,cur:g.value}})}
+if(g.id==='u-name'||g.id==='u-start'||g.id==='u-week'){const k={'u-name':'name','u-start':'start','u-week':'week'}[g.id];put({...settings(),prefs:{...prefs(),[k]:g.value.trim()}});return toast('Guardado')}
+if(g.id==='impf'&&g.files[0]){g.files[0].text().then(t=>{const j=JSON.parse(t),L=(j.items||[]).filter(o=>o&&o.id&&o.k);if(!L.length)throw 0;putMany(L);toast(L.length+' elementos importados')}).catch(()=>toast('Ese archivo no es una copia válida de Mi agenda'));g.value='';return}
 if(g.id==='finA'){finA=g.value;return render()}
 if(D.tog){const o={...items.get(D.tog)};if(!o.id)return;
 if(o.k==='rem'&&o.rep&&g.checked&&o.date){const dt=parse(o.date);if(o.rep==='d')dt.setDate(dt.getDate()+1);if(o.rep==='w')dt.setDate(dt.getDate()+7);if(o.rep==='m')dt.setMonth(dt.getMonth()+1);if(o.rep==='y')dt.setFullYear(dt.getFullYear()+1);o.date=ymd(dt);toast('Hecho. Próximo: '+fd(o.date))}else o.done=g.checked;return put(o)}
@@ -614,6 +646,7 @@ if(D.lt){const l={...items.get(D.lt)};l.items=(l.items||[]).map((x,i)=>i===+D.i?
 });
 document.addEventListener('submit',e=>{
 e.preventDefault();const f=e.target;
+if(f.id==='pwf'){const a=$('#pw1').value,b2=$('#pw2').value;if(a!==b2)return toast('Las contraseñas no coinciden');sb.auth.updateUser({password:a}).then(({error})=>{if(error)toast(error.message.includes('different')?'Debe ser distinta de la actual':'No se pudo cambiar la contraseña');else{toast('Contraseña cambiada');f.reset()}});return}
 if(f.id==='qt'){const v=$('#qtin').value.trim();if(!v)return;put({...defaults('task'),title:v});$('#qtin').value='';return}
 if(f.dataset.la){const i=f.querySelector('input'),v=i.value.trim();if(!v)return;const l={...items.get(f.dataset.la)};l.items=[...(l.items||[]),{t:v}];put(l);return}
 if(f.id!=='mf'||!cur)return;
