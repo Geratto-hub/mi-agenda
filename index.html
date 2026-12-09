@@ -438,14 +438,14 @@ if(keep){const el=document.getElementById(keep)||document.querySelector(`[data-l
 /* ---------- forms ---------- */
 const FORM={
 ev:['Evento',[['title','Título','text',1],['date','Fecha','date',1],['time','Hora','time'],['end','Hasta','time'],['place','Lugar','text'],['note','Notas','area']]],
-rem:['Recordatorio',[['title','¿Qué tienes que recordar?','text',1],['date','Fecha','date',1],['time','Hora','time'],['rep','Repetir','sel',REP]]],
-task:['Tarea',[['title','Tarea','text',1],['due','Para cuándo','date'],['prio','Prioridad','sel',{'2':'Alta','1':'Media','0':'Baja'}],['proj','Proyecto','proj'],['note','Notas','area']]],
+rem:['Recordatorio',[['title','¿Qué tienes que recordar?','text',1],['date','Fecha','date',1],['time','Hora','time'],['rep','Repetir','sel',0,REP]]],
+task:['Tarea',[['title','Tarea','text',1],['due','Para cuándo','date'],['prio','Prioridad','sel',0,{'2':'Alta','1':'Media','0':'Baja'}],['proj','Proyecto','proj'],['note','Notas','area']]],
 hab:['Hábito',[['name','Hábito','text',1],['days','Qué días','days'],['time','Hora (opcional)','time'],['note','Notas','area']]],
 goal:['Meta',[['name','Meta','text',1],['current','Llevo','num'],['target','Objetivo','num',1],['unit','Unidad (km, €, libros…)','text'],['step','Avanzar de','num'],['deadline','Fecha límite','date']]],
 list:['Lista',[['name','Nombre de la lista','text',1]]],
-proj:['Proyecto',[['name','Nombre','text',1],['desc','Descripción','area'],['status','Estado','sel',ST],['deadline','Fecha límite','date']]],
+proj:['Proyecto',[['name','Nombre','text',1],['desc','Descripción','area'],['status','Estado','sel',0,ST],['deadline','Fecha límite','date']]],
 note:['Nota',[['title','Título','text'],['body','Texto','area'],['tag','Etiqueta','tag'],['pin','Fijar en Hoy','check']]],
-tx:['Movimiento',[['type','Tipo','sel',{out:'Gasto',in:'Ingreso'}],['amount','Importe (€)','num',1],['desc','Concepto','text',1],['cat','Categoría','cat'],['date','Fecha','date',1]]]};
+tx:['Movimiento',[['type','Tipo','sel',0,{out:'Gasto',in:'Ingreso'}],['amount','Importe (€)','num',1],['desc','Concepto','text',1],['cat','Categoría','cat'],['date','Fecha','date',1]]]};
 let cur=null,armed=false;
 function field([k,l,ty,req,opt],o){
 const v=o[k]??'',id='f-'+k,r=req?' required':'';
